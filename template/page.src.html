@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payment check explained</title>
+<script>/* dark only when the reader chose it */try{if(localStorage.getItem("explainer-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="explainer.css">
+<!-- Computer Modern instead of Times: add <link rel="stylesheet" href="cm.css"> and <body class="cm"> -->
+<style>
+  /* Page overrides. Any token of explainer.css can change here, for example:
+     :root { --measure: 46rem; --link: #1f4f8a; }                               */
+</style>
+</head>
+<!-- Body classes (optional): sheet · indent · ragged · wide · sans · cm -->
+<body>
+<main>
+
+  <!-- Title. Add <div class="authors"><div><b>Name</b>Affiliation</div></div> if you want authors. -->
+  <header class="title-block">
+    <h1>How the Sample Worker Checks a Payment Request</h1>
+    <div class="meta">18 November 2026 · source: <code>templates/case.py</code></div>
+  </header>
+
+  <!-- The answer first, in 2 to 5 short sentences. data-label sets the heading. -->
+  <div class="abstract" data-label="In short">
+    <p>The worker reads one payment request e-mail. It checks two things: the amount and the IBAN. It rejects an amount above 10,000 EUR. It rejects an IBAN that is not in the vendor list. In all other cases, it approves the request.</p>
+  </div>
+
+  <nav class="toc" data-depth="1"></nav>
+
+  <h2 id="sec-words">Words used on this page</h2>
+  <!-- One row for each word. Use the same word on the whole page.
+       Each word has a wiki card: <div class="wiki"> after the word, text only, what the thing is in general. -->
+  <div class="scroll">
+  <table class="terms">
+    <thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td id="t-request">Request<div class="wiki"><p>A payment request is a message that asks the finance team to pay a bill. It names the vendor, the amount and the invoice. Companies get these requests by e-mail, in a portal or on paper.</p></div></td><td>One e-mail that asks Finance to pay one invoice.</td><td>“Please pay invoice INV-48213.”</td></tr>
+      <tr><td id="t-vendor">Vendor list<div class="wiki"><p>A vendor list is the record of the companies that a business buys from. For each vendor, it keeps the name, the address and the bank account. The finance team keeps it in the accounting system.</p></div></td><td>The list of known vendors and their IBANs.</td><td>Kessler GmbH, <code>DE89370400440532013000</code></td></tr>
+      <tr><td id="t-limit">Limit<div class="wiki"><p>An approval limit is the highest amount that one person or one system can approve alone. A higher amount needs a second person. Companies set limits to stop errors and fraud.</p></div></td><td>The highest amount that the worker can approve.</td><td>10,000.00 EUR</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="sec-steps">The steps</h2>
+
+  <p>Figure <a class="ref" href="#fig-flow" data-style="num"></a> shows the steps. Hover a label to find it in the figure: <span class="hl tag blue" data-hl="code">code</span> or <span class="hl tag orange" data-hl="model">model</span>.</p>
+
+  <figure id="fig-flow">
+    <div class="scroll">
+    <svg class="tikz" viewBox="0 0 620 120" width="620" role="img" aria-label="read the e-mail, check the IBAN, check the amount, answer">
+      <g class="node s1" data-hl="code" style="--c: var(--c-blue)"><rect x="5" y="20" width="130" height="56" rx="6"/><text class="head" x="70" y="44" text-anchor="middle">Read</text><text class="small" x="70" y="64" text-anchor="middle">the e-mail</text></g>
+      <g class="node fill s2" data-hl="model" style="--c: var(--c-orange)"><rect x="165" y="20" width="130" height="56" rx="6"/><text class="head" x="230" y="44" text-anchor="middle">Check IBAN</text><text class="small" x="230" y="64" text-anchor="middle">vendor list</text></g>
+      <g class="node fill s3" data-hl="model" style="--c: var(--c-orange)"><rect x="325" y="20" width="130" height="56" rx="6"/><text class="head" x="390" y="44" text-anchor="middle">Check amount</text><text class="small" x="390" y="64" text-anchor="middle">limit</text></g>
+      <g class="node s4" data-hl="code" style="--c: var(--c-blue)"><rect x="485" y="20" width="130" height="56" rx="6"/><text class="head" x="550" y="44" text-anchor="middle">Answer</text><text class="small" x="550" y="64" text-anchor="middle">JSON</text></g>
+      <path class="edge" d="M135 48 H163" marker-end="url(#arrow)"/>
+      <path class="edge" d="M295 48 H323" marker-end="url(#arrow)"/>
+      <path class="edge" d="M455 48 H483" marker-end="url(#arrow)"/>
+      <text class="lbl" x="310" y="108" text-anchor="middle">the first failed check sets the answer</text>
+    </svg>
+    </div>
+    <figcaption>The steps for one request. Orange boxes are the model. Blue boxes are code.</figcaption>
+  </figure>
+
+  <!-- A list of steps: "Step 1" on the left. data-start="0" starts at Step 0. -->
+  <ol class="steps">
+    <li><p><b>Read.</b> Code reads the e-mail and finds the vendor, the IBAN and the amount.</p><p><span class="tag blue">code</span></p></li>
+    <li><p><b>Check the IBAN.</b> The model compares the <a class="term" href="#peek-iban">IBAN</a> with the vendor list. An unknown IBAN gives REJECT.</p><p><span class="tag orange">model</span></p></li>
+    <li><p><b>Check the amount.</b> The model compares the amount with the limit. A higher amount gives REJECT.<span class="fn">The limit comes from the Finance SOP, section 4.3. This SOP is fictional.</span></p><p><span class="tag orange">model</span></p></li>
+    <li><p><b>Answer.</b> Code writes the answer as JSON <span class="cite" data-ref="r-case"></span>.</p><p><span class="tag blue">code</span></p></li>
+  </ol>
+
+  <h2 id="sec-example">One request from start to end</h2>
+
+  <p>This request is fictional. Table <a class="ref" href="#tab-values" data-style="num"></a> shows its values.</p>
+
+  <figure class="table" id="tab-values">
+    <figcaption>The values of the request.</figcaption>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Value</th><th>In the e-mail</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td>Vendor</td><td>Kessler GmbH</td><td>in the vendor list</td></tr>
+        <tr><td>IBAN</td><td><code>DE89370400440532013000</code></td><td>same as the vendor list</td></tr>
+        <tr><td>Amount</td><td class="r">23,417.80 EUR</td><td>above the limit</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </figure>
+
+  <!-- A quoted example with a grey bar. -->
+  <blockquote>
+    <p>Step 1: The IBAN is in the vendor list. The check passes.</p>
+    <p>Step 2: The amount is above 10,000.00 EUR. The check fails.</p>
+    <p>Step 3: The answer is REJECT, with the reason OVER_LIMIT.</p>
+  </blockquote>
+
+  <!-- Code blocks are always dark. -->
+  <figure class="listing" id="lst-answer">
+    <figcaption>The answer of the worker.</figcaption>
+    <pre><code class="language-json">{"decision": "REJECT", "reason_code": "OVER_LIMIT"}</code></pre>
+  </figure>
+
+  <!-- Tabs: different views of the same thing. -->
+  <div class="tabs">
+    <div data-tab="The e-mail">
+      <pre data-file="request.txt"><code>Hello, please pay invoice INV-48213 from Kessler GmbH for 23,417.80 EUR
+to IBAN DE89370400440532013000.</code></pre>
+    </div>
+    <div data-tab="The rules">
+      <ol>
+        <li>An IBAN that is not in the vendor list gives REJECT, UNKNOWN_ACCOUNT.</li>
+        <li>An amount above 10,000.00 EUR gives REJECT, OVER_LIMIT.</li>
+        <li>Else the answer is APPROVE.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- A named box. data-number adds a number, data-title a title in brackets. -->
+  <div class="env" data-env="Note">
+    <p>The worker stops at the first failed check. A request with two problems gets one reason only.</p>
+  </div>
+  <details class="proof">
+    <summary>Why</summary>
+    <p>Rule 1 comes before rule 2 in the list. The worker applies the rules in this order.</p>
+  </details>
+
+  <!-- Live values: an input with data-var, an output with data-expr. -->
+  <h2 id="sec-try">Try an amount</h2>
+  <div class="controls">
+    <label>Amount in EUR <input type="range" id="amount" data-var="a" min="1000" max="20000" step="500" value="8000"> <output data-expr="a"></output></label>
+  </div>
+  <p class="noindent">The answer is <output data-expr="a > 10000 ? 'REJECT' : 'APPROVE'"></output>.</p>
+
+  <!-- A custom widget: your own JavaScript, at the end of the page. -->
+  <div class="box shaded" style="--c: var(--c-gray)">
+    <div class="box-title">Pick a request</div>
+    <div data-widget="picker"></div>
+  </div>
+
+  <!-- Short explanations: one card for each hard or abstract idea, with a small diagram.
+       <a class="term" href="#peek-iban">IBAN</a> anywhere on the page shows the card on hover (on a phone: on tap). -->
+  <h2 class="nonum" id="sec-peeks">Short explanations</h2>
+  <div class="peek" id="peek-iban">
+    <div class="peek-fig">
+      <svg class="tikz" viewBox="0 0 262 80" role="img" aria-label="the four parts of an IBAN: country, check digits, bank, account">
+        <g class="node" style="--c: var(--c-blue)"><rect x="4" y="8" width="30" height="34" rx="4"/><text class="head" x="19" y="30" text-anchor="middle">DE</text></g>
+        <g class="node fill" style="--c: var(--c-orange)"><rect x="38" y="8" width="30" height="34" rx="4"/><text class="head" x="53" y="30" text-anchor="middle">89</text></g>
+        <g class="node" style="--c: var(--c-green)"><rect x="72" y="8" width="86" height="34" rx="4"/><text class="head" x="115" y="30" text-anchor="middle">37040044</text></g>
+        <g class="node" style="--c: var(--c-gray)"><rect x="162" y="8" width="96" height="34" rx="4"/><text class="head" x="210" y="30" text-anchor="middle">0532013000</text></g>
+        <text class="small" x="19" y="62" text-anchor="middle">country</text>
+        <text class="small" x="53" y="76" text-anchor="middle">check</text>
+        <text class="small" x="115" y="62" text-anchor="middle">bank</text>
+        <text class="small" x="210" y="62" text-anchor="middle">account</text>
+      </svg>
+    </div>
+    <p><b>IBAN</b></p>
+    <p>An international bank account number. It has four parts: a country code, two check digits, a bank code and an account number. The check digits find most typing errors.</p>
+  </div>
+
+  <h2 class="nonum" id="sec-open">What this page does not cover</h2>
+  <div class="box plain" style="--c: var(--c-red)">
+    <p class="noindent">This page does not explain how the worker reads a PDF attachment.</p>
+  </div>
+
+  <h2 class="nonum">Sources</h2>
+  <ol class="references">
+    <li id="r-case"><code>templates/case.py</code>, sample worker, <code>origin/main</code>.</li>
+  </ol>
+
+  <p class="colophon">Local explainer. All example values are fictional.</p>
+</main>
+
+<script src="explainer.js"></script>
+<script>
+  // Page scripts go after explainer.js.
+  Explainer.widget("picker", (el) => {
+    const cases = {
+      "Clean": "Iberia Paper SL, 4,812.30 EUR → APPROVE",
+      "High amount": "Kessler GmbH, 23,417.80 EUR → REJECT, OVER_LIMIT",
+      "Unknown IBAN": "Norte Logistics SA, 6,090.00 EUR, IBAN ES55… → REJECT, UNKNOWN_ACCOUNT",
+    };
+    el.innerHTML = '<p class="noindent"><select id="pick">' + Object.keys(cases).map((k) => "<option>" + k + "</option>").join("") + '</select></p><p class="noindent" id="out"></p>';
+    const show = () => { el.querySelector("#out").textContent = cases[el.querySelector("#pick").value]; };
+    el.querySelector("#pick").addEventListener("change", show);
+    show();
+  });
+</script>
+</body>
+</html>

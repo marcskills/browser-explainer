@@ -1,0 +1,23 @@
+/* cm.css — optional: the Computer Modern look (Latin Modern), as in a plain LaTeX article.
+ * Use: <link rel="stylesheet" href="cm.css"> after explainer.css, and <body class="cm">.
+ * It is a separate file so that a page without it does not carry these fonts. */
+
+@font-face { font-family: "Latin Modern"; src: url(fonts/LM-regular.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Latin Modern"; src: url(fonts/LM-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Latin Modern"; src: url(fonts/LM-bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Latin Modern"; src: url(fonts/LM-bold-italic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+
+body.cm {
+  --font-serif: "Latin Modern", "CMU Serif", "Computer Modern", Georgia, serif;
+  --size: 1.125rem;
+  --leading: 1.5;
+  --measure: 42rem;
+  --indent: 1.5em;
+  --parskip: 0;
+}
+body.cm .title-block h1 { font-weight: 400; font-size: 1.9em; border: 0; padding: 0 0 .4em; }
+body.cm .abstract::before { font-size: .95em; }
+body.cm .abstract { font-size: .92em; }
+body.cm main h2 { font-size: 1.44em; }
+body.cm main h3 { font-size: 1.2em; }
+body.cm svg.tikz { font-family: var(--font-serif); }
